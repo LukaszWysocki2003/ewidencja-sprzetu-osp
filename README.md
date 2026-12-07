@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# System ewidencji sprzętu OSP
 
-## Getting Started
+## 1. Opis projektu
 
-First, run the development server:
+System ewidencji sprzętu Ochotniczej Straży Pożarnej to aplikacja internetowa umożliwiająca zarządzanie wyposażeniem jednostki OSP.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Aplikacja umożliwia dodawanie, przeglądanie, edytowanie i usuwanie sprzętu. Przechowuje informacje o nazwie, kategorii, numerze ewidencyjnym, lokalizacji, stanie technicznym oraz terminach przeglądów.
+
+Projekt realizowany jest w ramach przedmiotu Frameworki programowania.
+
+## 2. Technologie
+
+- **Next.js**: framework aplikacyjny, routing i API REST.
+- **TypeScript**: język programowania.
+- **SQLite**: baza danych przechowująca informacje o sprzęcie.
+- **Node.js**: środowisko uruchomieniowe aplikacji.
+
+W kolejnych częściach projektu przewidziano zastosowanie Bootstrapa do interfejsu użytkownika oraz Playwrighta do testów automatycznych.
+
+## 3. Wymagania
+
+- Node.js (projekt uruchamiany na wersji 26.14.0).
+- npm.
+- Git.
+
+## 4. Instalacja i uruchomienie
+
+Sklonuj repozytorium:
+
+`git clone https://github.com/LukaszWysocki2003/ewidencja-sprzetu-osp.git`
+
+Przejdź do katalogu projektu:
+
+`cd ewidencja-sprzetu-osp`
+
+Zainstaluj zależności:
+
+`npm install`
+
+Uruchom aplikację:
+
+`npm run dev`
+
+Aplikacja będzie dostępna pod adresem:
+
+`http://localhost:3000`
+
+Baza SQLite tworzona jest automatycznie w katalogu `data` podczas pierwszego użycia modułu bazy danych. Plik bazy nie jest przesyłany do repozytorium Git.
+
+## 5. API REST
+
+| Metoda | Endpoint | Opis |
+|---|---|---|
+| GET | `/api/sprzet` | Pobieranie listy sprzętu |
+| GET | `/api/sprzet/1` | Pobieranie sprzętu o ID 1 |
+| POST | `/api/sprzet` | Dodawanie sprzętu |
+| PUT | `/api/sprzet/1` | Edytowanie sprzętu o ID 1 |
+| DELETE | `/api/sprzet/1` | Usuwanie sprzętu o ID 1 |
+
+### Przykład żądania POST
+
+Adres: `/api/sprzet`
+
+Przykładowe dane JSON:
+
+```json
+{
+  "nazwa": "Agregat pradotworczy",
+  "kategoria": "Sprzet elektryczny",
+  "numer_ewidencyjny": "OSP-001",
+  "lokalizacja": "Garaz OSP",
+  "stan": "sprawny"
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Przykład odpowiedzi
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Kod HTTP: `201 Created`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```json
+{
+  "id": 1,
+  "nazwa": "Agregat pradotworczy",
+  "kategoria": "Sprzet elektryczny",
+  "numer_ewidencyjny": "OSP-001",
+  "numer_seryjny": null,
+  "lokalizacja": "Garaz OSP",
+  "stan": "sprawny",
+  "data_przegladu": null,
+  "uwagi": null,
+  "data_dodania": "2026-12-07 18:47:38"
+}
+```
 
-## Learn More
+Przykład przedstawia strukturę odpowiedzi. Identyfikator i data utworzenia zależą od danych w bazie.
 
-To learn more about Next.js, take a look at the following resources:
+## 6. Walidacja i obsługa błędów
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+API wykonuje podstawową walidację danych wejściowych oraz obsługuje błędy.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Przykładowe kody HTTP:
 
-## Deploy on Vercel
+- `200 OK`: prawidłowe pobranie lub edycja danych.
+- `201 Created`: dodanie nowego sprzętu.
+- `204 No Content`: usunięcie sprzętu.
+- `400 Bad Request`: niepoprawne dane wejściowe.
+- `404 Not Found`: sprzęt nie istnieje.
+- `409 Conflict`: numer ewidencyjny jest już zajęty.
+- `500 Internal Server Error`: błąd serwera.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 7. Struktura projektu
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/api/sprzet/route.ts`: pobieranie listy i dodawanie sprzętu.
+- `app/api/sprzet/[id]/route.ts`: pobieranie szczegółów, edycja i usuwanie sprzętu.
+- `lib/db.ts`: połączenie z bazą SQLite i definicja tabeli.
+- `data/`: lokalna baza SQLite, wykluczona z repozytorium.
+
+## 8. Dalszy rozwój projektu
+
+W następnych etapach zaplanowano responsywny interfejs użytkownika z Bootstrapem, formularze obsługi sprzętu, wyszukiwanie i filtrowanie oraz automatyczne testy Playwright.
