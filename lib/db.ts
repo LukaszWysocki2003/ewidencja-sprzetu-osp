@@ -8,7 +8,15 @@ const folder = path.join(process.cwd(), "data");
 mkdirSync(folder, { recursive: true });
 
 // Polaczenie z baza SQLite
-const db = new DatabaseSync(path.join(folder, "osp.db"));
+
+const sciezkaBazy = process.env.DATABASE_PATH
+  ? path.resolve(process.cwd(), process.env.DATABASE_PATH)
+  : path.join(folder, "osp.db");
+
+mkdirSync(path.dirname(sciezkaBazy), { recursive: true });
+
+const db = new DatabaseSync(sciezkaBazy);
+
 
 // Tworzenie tabeli sprzetu OSP
 db.exec(`
