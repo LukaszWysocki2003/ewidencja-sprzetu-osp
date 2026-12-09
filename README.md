@@ -115,6 +115,51 @@ Przykładowe kody HTTP:
 - `lib/db.ts`: połączenie z bazą SQLite i definicja tabeli.
 - `data/`: lokalna baza SQLite, wykluczona z repozytorium.
 
-## 8. Dalszy rozwój projektu
 
-W następnych etapach zaplanowano responsywny interfejs użytkownika z Bootstrapem, formularze obsługi sprzętu, wyszukiwanie i filtrowanie oraz automatyczne testy Playwright.
+## 8. Interfejs użytkownika
+
+Aplikacja posiada responsywny interfejs użytkownika
+wykorzystujący Bootstrap.
+
+Zrealizowane funkcjonalności:
+- Panel główny ze statystykami sprzętu.
+- Lista sprzętu z wyszukiwaniem i filtrowaniem.
+- Dodawanie nowego sprzętu.
+- Wyświetlanie szczegółów urządzenia.
+- Edycja danych sprzętu.
+- Usuwanie sprzętu.
+- Archiwizacja i przywracanie sprzętu.
+
+## 9. Testy automatyczne
+
+Do testowania aplikacji wykorzystano Playwright.
+
+Zaimplementowano 5 testów:
+1. Wyświetlanie listy sprzętu.
+2. Wyszukiwanie po numerze ewidencyjnym.
+3. Dodawanie nowego sprzętu.
+4. Edycja istniejącego sprzętu.
+5. Walidacja formularza.
+
+Aby uruchomić testy, należy najpierw uruchomić
+serwer aplikacji:
+
+npm run dev
+
+Następnie w drugim terminalu:
+
+npx playwright test tests/sprzet.spec.ts --reporter=list
+
+W lokalnym środowisku wszystkie 5 testów zakończyło
+się pomyślnie.
+
+## 10. Weryfikacja projektu
+
+Przeprowadzono następujące kontrole:
+
+- npm run build - kompilacja zakończona sukcesem.
+- npm audit - nie wykryto znanych podatności.
+- Playwright - 5 testów zakończonych sukcesem.
+
+Baza SQLite znajduje się w katalogu data
+i nie jest przesyłana do repozytorium GitHub.

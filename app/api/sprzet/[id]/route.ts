@@ -247,3 +247,124 @@ export async function DELETE(
     );
   }
 }
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const numerId = Number(id);
+
+  if (!Number.isSafeInteger(numerId) || numerId <= 0) {
+    return Response.json(
+      { error: "Nieprawidlowe ID sprzetu" },
+      { status: 400 }
+    );
+  }
+
+  let dane: unknown;
+
+  try {
+    dane = await request.json();
+  } catch {
+    return Response.json(
+      { error: "Nieprawidlowe dane JSON" },
+      { status: 400 }
+    );
+  }
+
+  if (
+    typeof dane !== "object" ||
+    dane === null ||
+    Array.isArray(dane)
+  ) {
+    return Response.json(
+      { error: "Nieprawidlowe dane" },
+      { status: 400 }
+    );
+  }
+
+  const { akcja, powod } = dane as {
+    akcja?: unknown;
+    powod?: unknown;
+  };
+
+  if (akcja !== "archiwizuj" && akcja !== "przywroc") {
+    return Response.json(
+      { error: "Nieznana akcja" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const sprzet = db
+      .prepare(
+        "SELECT id, zarchiwizowany FROM sprzet WHERE id = ?"
+      )
+      .get(numerId) as
+        | { id: number; zarchiwizowany: number }
+        | undefined;
+
+    if (!sprzet) {
+      return Response.json(
+        { error: "Nie znaleziono sprzetu" },
+        { status: 404 }
+      );
+    }
+
+    if (akcja === "archiwizuj") {
+      if (sprzet.zarchiwizowany === 1) {
+        return Response.json(
+          { error: "Sprzet jest juz w archiwum" },
+          { status: 409 }
+        );
+      }
+
+      if (
+        typeof powod !== "string" ||
+        !powod.trim() ||
+        powod.trim().length > 500
+      ) {
+        return Response.json(
+          { error: "Podaj powod archiwizacji (maks. 500 znakow)" },
+          { status: 400 }
+        );
+      }
+
+      db.prepare(`
+        UPDATE sprzet
+        SET zarchiwizowany = 1,
+            data_archiwizacji = CURRENT_TIMESTAMP,
+            powod_archiwizacji = ?
+        WHERE id = ?
+      `).run(powod.trim(), numerId);
+    } else {
+      if (sprzet.zarchiwizowany === 0) {
+        return Response.json(
+          { error: "Sprzet nie jest w archiwum" },
+          { status: 409 }
+        );
+      }
+
+      db.prepare(`
+        UPDATE sprzet
+        SET zarchiwizowany = 0,
+            data_archiwizacji = NULL,
+            powod_archiwizacji = NULL
+        WHERE id = ?
+      `).run(numerId);
+    }
+
+    const wynik = db
+      .prepare("SELECT * FROM sprzet WHERE id = ?")
+      .get(numerId);
+
+    return Response.json(wynik);
+  } catch (error) {
+    console.error("Blad archiwizacji sprzetu:", error);
+
+    return Response.json(
+      { error: "Blad serwera" },
+      { status: 500 }
+    );
+  }
+}

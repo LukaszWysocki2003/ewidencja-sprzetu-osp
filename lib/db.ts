@@ -27,4 +27,32 @@ db.exec(`
   )
 `);
 
+ // Dodanie obslugi archiwizacji sprzetu
+
+const kolumnySprzetu = db
+  .prepare("PRAGMA table_info(sprzet)")
+  .all()
+  .map((kolumna) => String(kolumna.name));
+
+if (!kolumnySprzetu.includes("zarchiwizowany")) {
+  db.exec(`
+    ALTER TABLE sprzet
+    ADD COLUMN zarchiwizowany INTEGER NOT NULL DEFAULT 0
+  `);
+}
+
+if (!kolumnySprzetu.includes("data_archiwizacji")) {
+  db.exec(`
+    ALTER TABLE sprzet
+    ADD COLUMN data_archiwizacji TEXT
+  `);
+}
+
+if (!kolumnySprzetu.includes("powod_archiwizacji")) {
+  db.exec(`
+    ALTER TABLE sprzet
+    ADD COLUMN powod_archiwizacji TEXT
+  `);
+}
+
 export default db;

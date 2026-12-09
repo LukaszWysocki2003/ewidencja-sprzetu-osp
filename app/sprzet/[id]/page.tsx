@@ -23,12 +23,106 @@ function SzczegolySprzetu() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const router = useRouter();
-
+  
+  const [trwaUsuwanie, setTrwaUsuwanie] = useState(false);
+  const [trwaArchiwizacja, setTrwaArchiwizacja] = useState(false);
   const [sprzet, setSprzet] = useState<Sprzet | null>(null);
   const [ladowanie, setLadowanie] = useState(true);
   const [blad, setBlad] = useState("");
   const [usuwanie, setUsuwanie] = useState(false);
   const [bladUsuwania, setBladUsuwania] = useState("");
+
+
+async function usunSprzetNaStale() {
+  if (!sprzet || trwaUsuwanie) return;
+
+  const potwierdzenie = window.confirm(
+    "Czy na pewno chcesz trwale usunąć ten sprzęt?"
+  );
+
+  if (!potwierdzenie) return;
+
+  setTrwaUsuwanie(true);
+
+  try {
+    const odpowiedz = await fetch(
+      `/api/sprzet/${sprzet.id}`,
+      { method: "DELETE" }
+    );
+
+    if (!odpowiedz.ok) {
+      throw new Error("Nie udało się usunąć sprzętu.");
+    }
+
+    window.location.assign("/sprzet");
+  } catch (error) {
+    window.alert(
+      error instanceof Error
+        ? error.message
+        : "Wystąpił błąd usuwania."
+    );
+  } finally {
+    setTrwaUsuwanie(false);
+  }
+}
+
+
+async function archiwizujSprzet() {
+  if (!sprzet || trwaArchiwizacja) return;
+
+  const powod = window.prompt(
+    "Podaj powód archiwizacji sprzętu:"
+  );
+
+  if (powod === null) return;
+
+  if (!powod.trim()) {
+    window.alert("Powód archiwizacji jest wymagany.");
+    return;
+  }
+
+  if (powod.trim().length > 500) {
+    window.alert("Powód może mieć maksymalnie 500 znaków.");
+    return;
+  }
+
+  setTrwaArchiwizacja(true);
+
+  try {
+    const odpowiedz = await fetch(
+      `/api/sprzet/${sprzet.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          akcja: "archiwizuj",
+          powod: powod.trim(),
+        }),
+      }
+    );
+
+    const dane = await odpowiedz.json();
+
+    if (!odpowiedz.ok) {
+      throw new Error(
+        dane.error || "Nie udało się zarchiwizować sprzętu."
+      );
+    }
+
+    window.location.assign("/sprzet/archiwum");
+  } catch (error) {
+    window.alert(
+      error instanceof Error
+        ? error.message
+        : "Wystąpił błąd archiwizacji."
+    );
+  } finally {
+    setTrwaArchiwizacja(false);
+  }
+}
+
 
   useEffect(() => {
     const kontroler = new AbortController();
@@ -163,14 +257,28 @@ async function usunSprzet() {
     Edytuj sprzęt
   </Link>
 
-  <button
-    type="button"
-    className="btn btn-outline-danger"
-    onClick={usunSprzet}
-    disabled={usuwanie || ladowanie || !sprzet}
-  >
-    {usuwanie ? "Usuwanie..." : "Usuń sprzęt"}
-  </button>
+  
+<button
+  type="button"
+  className="btn btn-outline-danger"
+  onClick={() => void archiwizujSprzet()}
+  disabled={trwaArchiwizacja}
+>
+  {trwaArchiwizacja
+    ? "Archiwizowanie..."
+    : "Archiwizuj sprzęt"}
+</button>
+
+<button
+  type="button"
+  className="btn btn-danger"
+  onClick={() => void usunSprzetNaStale()}
+  disabled={trwaUsuwanie}
+>
+  {trwaUsuwanie ? "Usuwanie..." : "Usuń sprzęt"}
+</button>
+
+
 </div>
 
 {bladUsuwania && (
