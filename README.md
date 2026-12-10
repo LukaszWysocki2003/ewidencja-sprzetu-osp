@@ -8,14 +8,28 @@ Aplikacja umożliwia dodawanie, przeglądanie, edytowanie i usuwanie sprzętu. P
 
 Projekt realizowany jest w ramach przedmiotu Frameworki programowania.
 
+
 ## 2. Technologie
 
-- **Next.js**: framework aplikacyjny, routing i API REST.
-- **TypeScript**: język programowania.
-- **SQLite**: baza danych przechowująca informacje o sprzęcie.
-- **Node.js**: środowisko uruchomieniowe aplikacji.
+Projekt został wykonany z wykorzystaniem następujących technologii:
 
-W kolejnych częściach projektu przewidziano zastosowanie Bootstrapa do interfejsu użytkownika oraz Playwrighta do testów automatycznych.
+| Technologia | Wersja | Zastosowanie |
+|---|---|---|
+| Next.js | 16.5.1 | Framework aplikacji i API REST |
+| React | 19.3.1 | Interfejs użytkownika |
+| React DOM | 19.3.1 | Renderowanie interfejsu |
+| TypeScript | 5.9.3 | Język programowania |
+| Bootstrap | 5.3.9 | Responsywny wygląd aplikacji |
+| SQLite | Wbudowany w Node.js | Lokalna baza danych |
+| Playwright | 1.65.2 | Automatyczne testy aplikacji |
+| Node.js | 26.14.0 | Środowisko uruchomieniowe |
+| npm | 11.21.3 | Zarządzanie zależnościami |
+
+Aplikacja wykorzystuje Next.js App Router, API REST,
+bazę danych SQLite oraz interfejs oparty na Bootstrap.
+
+Testy automatyczne zostały przygotowane z użyciem Playwright.
+
 
 ## 3. Wymagania
 
@@ -163,3 +177,19 @@ Przeprowadzono następujące kontrole:
 
 Baza SQLite znajduje się w katalogu data
 i nie jest przesyłana do repozytorium GitHub.
+
+## 11. Zrzuty ekranu aplikacji
+
+Poniżej przedstawiono przykładowe widoki systemu ewidencji sprzętu OSP.
+
+### Panel główny
+
+![Panel główny aplikacji](screenshots/panel-glowny.png)
+
+### Lista sprzętu
+
+![Lista sprzętu OSP](screenshots/lista-sprzetu.png)
+
+### Widok mobilny
+
+![Widok mobilny aplikacji](screenshots/widok-mobilny.png)
